@@ -82,8 +82,16 @@ export LC_LANG="$LOCALESTR"
 export LANG="$LOCALESTR"
 export LANGUAGE="$LOCALESTR"
 export XDG_CONFIG_HOME=$HOME/.config
-export SUDO_ASKPASS=/usr/bin/ssh-askpass
-export SSH_ASKPASS=/usr/bin/ssh-askpass
+# ssh-askpass lives in /usr/bin on Debian, /usr/libexec/openssh on Fedora;
+# a wrong path makes every "sudo -A" call fail. Use the first one present.
+for _mps_askpass in /usr/bin/ssh-askpass /usr/libexec/openssh/ssh-askpass /usr/libexec/ssh-askpass; do
+  if [[ -x "$_mps_askpass" ]]; then
+    export SUDO_ASKPASS="$_mps_askpass"
+    export SSH_ASKPASS="$_mps_askpass"
+    break
+  fi
+done
+unset _mps_askpass
 export GDK_DPI_SCALE=1
 export GDK_SCALE=1
 export QT_FONT_DPI=144
