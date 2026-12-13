@@ -53,6 +53,22 @@ if ! shopt -oq posix; then
   elif [ -f /etc/bash_completion ]; then
     . /etc/bash_completion
   fi
+
+  #--- mps bash completions (sourced AFTER the core, so _comp_* helpers exist)
+  COMPLETIONDIR_COMMON="/etc/bash_completions.d"
+  if [[ -d "$COMPLETIONDIR_COMMON" ]]; then
+    for file in "$COMPLETIONDIR_COMMON"/.bashrc_completion_*; do
+      [[ -e "$file" ]] || continue # handle no matches
+      source "$file"
+    done
+  fi
+  COMPLETIONDIR_USER="${HOME}/.config/bash_completions.d"
+  if [[ -d "$COMPLETIONDIR_USER" ]]; then
+    for file in "$COMPLETIONDIR_USER"/.bashrc_completion_*; do
+      [[ -e "$file" ]] || continue # handle no matches
+      source "$file"
+    done
+  fi
 fi
 
 #--- Bitwarden Helper -----------------------------------------------------
