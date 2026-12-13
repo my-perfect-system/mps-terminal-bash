@@ -54,17 +54,13 @@ if ! shopt -oq posix; then
     . /etc/bash_completion
   fi
 
-  #--- mps bash completions (sourced AFTER the core, so _comp_* helpers exist)
-  COMPLETIONDIR_COMMON="/etc/bash_completions.d"
-  if [[ -d "$COMPLETIONDIR_COMMON" ]]; then
-    for file in "$COMPLETIONDIR_COMMON"/.bashrc_completion_*; do
-      [[ -e "$file" ]] || continue # handle no matches
-      source "$file"
-    done
-  fi
+  #--- mps bash completions -------------------------------------------------------
+  # System completions live in /etc/bash_completion.d (Fedora/Debian default)
+  # and are sourced by the bash-completion core itself (compat mechanism,
+  # non-dot files only) — no loop needed here. Per-user drop-ins below:
   COMPLETIONDIR_USER="${HOME}/.config/bash_completions.d"
   if [[ -d "$COMPLETIONDIR_USER" ]]; then
-    for file in "$COMPLETIONDIR_USER"/.bashrc_completion_*; do
+    for file in "$COMPLETIONDIR_USER"/*.bash; do
       [[ -e "$file" ]] || continue # handle no matches
       source "$file"
     done
