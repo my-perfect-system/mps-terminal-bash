@@ -31,7 +31,10 @@ MULTILINE=0
 get_git() {
     OUT="\$(git rev-parse --is-inside-work-tree 1>/dev/null 2>&1;"
     OUT="${OUT} if [[ \$? -eq 0 ]]; then"
-    OUT="${OUT} BRANCH=\$(git rev-parse --abbrev-ref HEAD);"
+    # symbolic-ref covers the unborn-branch case (fresh git init: HEAD has no
+    # commit yet and rev-parse --abbrev-ref would splat a fatal onto the
+    # prompt); rev-parse --short covers detached HEAD.
+    OUT="${OUT} BRANCH=\$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null);"
     OUT="${OUT} STATUS=\$(git status --porcelain);"
     OUT="${OUT} COLOR='${_LIGHTBLUE}';"
     OUT="${OUT} [[ \"\$STATUS\" != '' ]] && COLOR=${_RED};"
